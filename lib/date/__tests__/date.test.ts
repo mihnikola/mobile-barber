@@ -73,9 +73,11 @@ describe("expired pending requests (B28)", () => {
     expect(isExpiredPending({ status: 2, startDate: "18.11.2026 11:40" }, {}, now)).toBe(false);
     expect(isExpiredPending({ status: 1, startDate: "10.11.2026 21:10" }, {}, now)).toBe(false);
   });
-  it("B29: a new pending reservation is never expired, whatever expirationDate says", () => {
-    const fresh = { status: 2, startDate: "20.11.2026 10:00", expirationDate: "1970-01-21T00:00:00Z" };
-    expect(isExpiredPending(fresh, {}, now)).toBe(false);
+  it("B29: backend format (sr-RS, dot after the year, seconds) keeps the time", () => {
+    expect(parseListDate("03.12.2026. 14:30:00")?.getTime()).toBe(new Date(2026, 11, 3, 14, 30, 0).getTime());
+    // later today is not expired (the old parser read it as midnight → expired)
+    expect(isExpiredPending({ status: 2, startDate: "13.11.2026. 18:30:00" }, {}, now)).toBe(false);
+    expect(isExpiredPending({ status: 2, startDate: "13.11.2026. 09:30:00" }, {}, now)).toBe(true);
   });
   it("pending listed in the Rejected tab is expired (B28)", () => {
     expect(isExpiredPending({ status: 2, startDate: "20.11.2026 10:00" }, { inRejectedList: true }, now)).toBe(true);

@@ -54,21 +54,26 @@ export function convertToDay(dateString: string) {
   return dateString.split(".")[0];
 }
 
-/** List date "15.03.2025 9:5" (also "15. 03. 2025 9:5") → local Date; unparseable → null. */
+/**
+ * List date → local Date; unparseable → null. The backend formats with Intl sr-RS + seconds:
+ * "03.12.2026. 14:30:00" (dot after the year, seconds). B29: the old parser missed that time and
+ * read every reservation as midnight of its day. Older forms ("15.03.2025 9:5", "15. 03. 2025 9:5") still work.
+ */
 export function parseListDate(dateString?: string | null): Date | null {
   if (!dateString) return null;
-  const [datePart, timePart = "0:0"] = String(dateString).trim().split(/\s+(?=\d{1,2}:\d{1,2}$)/);
-  const [day, month, year] = datePart.split(".").map((p) => Number(p.trim()));
-  const [hours, minutes] = timePart.split(":").map(Number);
-  const date = new Date(year, month - 1, day, hours || 0, minutes || 0);
-  return Number.isNaN(date.getTime()) || !year || !month || !day ? null : date;
+  const m = String(dateString)
+    .trim()
+    .match(/^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})\.?,?(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (!m) return null;
+  const [, day, month, year, hours = "0", minutes = "0", seconds = "0"] = m;
+  const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hours), Number(minutes), Number(seconds));
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 /**
- * Pending request that has expired (B28): the backend lists these under "rejected" but keeps
- * status 2. Expired = status 2 AND (listed in the Rejected tab OR its start time has passed).
- * `expirationDate` is deliberately NOT used for list items: a brand-new pending reservation was
- * shown as expired from it (B29), so it is not the approval deadline this rule needs.
+ * Pending request that has expired (B28). Backend rule (getAvailabilities): status 2 and start time
+ * passed — such items are listed under "rejected" (activeStatus 1) but keep status 2.
+ * Expired = status 2 AND (listed in the Rejected tab OR its start time has passed).
  */
 export function isExpiredPending(
   item: { status?: unknown; startDate?: string } | null | undefined,

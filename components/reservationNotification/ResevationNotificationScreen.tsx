@@ -30,7 +30,8 @@ function ResevationNotificationScreen() {
     description,
   } = useAppointment();
 
-  const { itemId, past, rating, status, notification, expired } = useLocalSearchParams();
+  const [isExpired, setIsExpired] = useState(false);
+  const { itemId, past, rating, status, notification } = useLocalSearchParams();
   useEffect(() => {
     fetchReservationDetails(itemId, notification);
   }, [itemId]);
@@ -133,9 +134,24 @@ function ResevationNotificationScreen() {
       );
     }
   };
-  // Expired pending request (B28/B29): decided by the list (Rejected tab or start time passed) and
-  // passed as a param — `expirationDate` marked brand-new pending reservations as expired.
-  const isExpired = expired === "1" && Number(reservationData?.status) === 2;
+  // expirationDate = the reservation's start time (ISO, set by the backend's getAvailability):
+  // a pending request whose start has passed is expired — same rule as the list (B28/B29).
+  const expirationChecked = (expirationDate) => {
+    const now = new Date();
+    if (
+      new Date(expirationDate).getTime() < now.getTime() &&
+      Number(reservationData?.status) === 2
+    ) {
+      setIsExpired(true);
+    } else {
+      setIsExpired(false);
+    }
+  };
+  useEffect(() => {
+    if (reservationData) {
+      expirationChecked(reservationData?.expirationDate);
+    }
+  }, [reservationData]);
 
   const renderQuestion = () => {
     const titleQuestion = !past
