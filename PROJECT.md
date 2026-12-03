@@ -367,6 +367,9 @@ Format: `D-<n> | date | status | decision — reason`. Status: Proposed / Accept
 ## 6. Change log
 
 ### 2026-12-03
+- **B29 fixed** (found by user): a just-created pending reservation showed "Expired" in the Pending tab — the B28 rule trusted `expirationDate` from the list, which is not the approval deadline. New rule in `lib/date` `isExpiredPending`: status 2 **and** (listed in the Rejected tab **or** start time passed); `expirationDate` no longer used. The list passes `inRejectedList` down to the badge and an `expired` param to the details screen (which used the same `expirationDate` check and could hide the Cancel button on a new reservation). +2 tests (57).
+
+### 2026-12-03
 - **Sync with colleagues (D-026).** `git fetch`: local `claude` (`C:\dev`) was 0 ahead / 4 behind `origin/claude` — no unpushed local commits (also checked the old clone in `Lokalni projekti\mobile-barber`: its 16 commits are all already in `origin/claude`; that folder is stale, 113 behind, don't use it). Fast-forwarded `d94706d → d13d747`:
   - `da51526` (mihnikola) version 2.0 · `d70a566` (BlagojeV93) tab bar height = 64 + bottom inset (labels clipped on small devices / iPhone SE) · `5be5967` (BlagojeV93) `keyboardShouldPersistTaps="handled"` on login, register, `ui/Screen` form (tap outside dismisses keyboard) · `d13d747` (mihnikola) booking crashed when a service has no extra services (`flowReservation` returns `undefined` → now goes to barber list), `X-Tenant-Id` header from `EXPO_PUBLIC_TENANT_ID`, `EXPO_PUBLIC_BRAND`, version 2.0.1, `ui/Pressable` lock restarts on repeated taps.
   - `package.json` / lockfile unchanged → no `npm install` needed.

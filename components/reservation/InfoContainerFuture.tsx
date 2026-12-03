@@ -10,7 +10,7 @@ import { AppText, type BadgeStatus, Icon, StatusBadge } from "@/components/ui";
 const BADGE: Record<number, BadgeStatus> = { 2: "pending", 0: "confirmed", 1: "cancelled" };
 
 /** Body of an upcoming appointment card (design system `ds-appt__body`). */
-const InfoContainerFuture = ({ item }: { item: ApiRecord }) => {
+const InfoContainerFuture = ({ item, inRejectedList = false }: { item: ApiRecord; inRejectedList?: boolean }) => {
   const styles = useStyles();
   const { localization } = useLocalization();
   const labels: Record<BadgeStatus, string> = {
@@ -21,7 +21,7 @@ const InfoContainerFuture = ({ item }: { item: ApiRecord }) => {
     new: "",
   };
   // pending request whose time has passed → "Isteklo" (neutral), not "Na čekanju" (B28)
-  const expired = isExpiredPending(item);
+  const expired = isExpiredPending(item, { inRejectedList });
   const badge: BadgeStatus | undefined = expired ? "done" : BADGE[item.status];
 
   return (

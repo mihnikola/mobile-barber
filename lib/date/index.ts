@@ -65,13 +65,20 @@ export function parseListDate(dateString?: string | null): Date | null {
 }
 
 /**
- * Pending request whose time has passed (B28): the backend lists these under "rejected" but keeps
- * status 2. Same rule as the details screen (expirationDate), falling back to the start time.
+ * Pending request that has expired (B28): the backend lists these under "rejected" but keeps
+ * status 2. Expired = status 2 AND (listed in the Rejected tab OR its start time has passed).
+ * `expirationDate` is deliberately NOT used for list items: a brand-new pending reservation was
+ * shown as expired from it (B29), so it is not the approval deadline this rule needs.
  */
-export function isExpiredPending(item: { status?: unknown; expirationDate?: string; startDate?: string } | null | undefined, now = new Date()) {
+export function isExpiredPending(
+  item: { status?: unknown; startDate?: string } | null | undefined,
+  { inRejectedList = false }: { inRejectedList?: boolean } = {},
+  now = new Date(),
+) {
   if (Number(item?.status) !== 2) return false;
-  const limit = item?.expirationDate ? new Date(item.expirationDate) : parseListDate(item?.startDate);
-  return Boolean(limit && !Number.isNaN(limit.getTime()) && limit.getTime() < now.getTime());
+  if (inRejectedList) return true;
+  const start = parseListDate(item?.startDate);
+  return Boolean(start && start.getTime() < now.getTime());
 }
 
 /** "15.03.2025 9:5" → "09:05". */

@@ -4,7 +4,7 @@ import DateFormatComponent from "./DateFormatComponent";
 import { cardShadow, makeStyles, radii } from "@/theme";
 import { Pressable } from "@/components/ui";
 
-const CardReservationPending = ({ redirectScreen, item }) => {
+const CardReservationPending = ({ redirectScreen, item, inRejectedList = false }) => {
   const styles = useStyles();
   return (
     <Pressable
@@ -13,7 +13,7 @@ const CardReservationPending = ({ redirectScreen, item }) => {
       onPress={() => redirectScreen(item)}
     >
       <DateFormatComponent item={item} />
-      <InfoContainerFuture item={item} key={item.id || item._id} />
+      <InfoContainerFuture item={item} key={item.id || item._id} inRejectedList={inRejectedList} />
     </Pressable>
   );
 };

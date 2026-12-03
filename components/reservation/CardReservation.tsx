@@ -10,7 +10,8 @@ const reservationComponents = {
   
 };
 
-const CardReservation = ({ reservations = [], redirectScreen }) => (
+/** `inRejectedList`: this is the Rejected tab — pending items here are expired requests (B28/B29). */
+const CardReservation = ({ reservations = [], redirectScreen, inRejectedList = false }) => (
   <ScrollView>
     {reservations.map((item) => {
       const Component = reservationComponents[item.status];
@@ -18,7 +19,7 @@ const CardReservation = ({ reservations = [], redirectScreen }) => (
       if (!Component) return null;
 
       return (
-        <Component key={item._id} item={item} redirectScreen={redirectScreen} />
+        <Component key={item._id} item={item} redirectScreen={redirectScreen} inRejectedList={inRejectedList} />
       );
     })}
   </ScrollView>
