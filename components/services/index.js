@@ -9,6 +9,7 @@ import { coverImageAppointments } from "@/constants";
 import HeaderCoverImageContainer from "@/components/layout/HeaderCoverImageContainer";
 import { makeStyles } from "@/theme";
 import { EmptyState, Loader } from "@/components/ui";
+import { routes } from "@/lib/navigation/routes";
 
 const MenuServices = () => {
   const styles = useStyles();
@@ -26,14 +27,15 @@ const MenuServices = () => {
       image: serviceData.image,
     };
     const result = await flowReservation(service, serviceData?.category);
-    const { type, pathName, categoryId } = result;
-    if (type === "barbers") {
-      router.push({ pathname: pathName });
-    } else {
+
+    if (result) {
       router.push({
-        pathname: pathName,
-        params: { categoryId },
+        pathname: result?.pathName,
+        params: { categoryId: result?.categoryId },
       });
+    } else {
+      router.push({ pathname: routes.booking.employees });
+
     }
   };
 

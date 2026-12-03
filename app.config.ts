@@ -1,12 +1,12 @@
 import { ExpoConfig, ConfigContext } from "expo/config";
 
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.0.1';
 
 /**
  * Brand (look) of this build: `BRAND=atelier npx expo start` / EAS env. Default gentleman.
  * The app reads it from `extra.brand` (theme/brands). Splash backgrounds = the brand's bg tokens.
  */
-const BRAND = process.env.BRAND === "atelier" ? "atelier" : "gentleman";
+const BRAND = process.env.EXPO_PUBLIC_BRAND === "atelier" ? "atelier" : "gentleman";
 const SPLASH_BG = {
     gentleman: { light: "#F5F4F1", dark: "#0F0F0F" },
     atelier: { light: "#FBF6F1", dark: "#1A1215" },
@@ -18,7 +18,7 @@ const SPLASH_BG = {
  * Firebase files (google-services.json, GoogleService-Info.plist) are registered for that id — a
  * salon app with its own id needs its own Firebase app + files (GOOGLE_SERVICES_JSON / ..._PLIST).
  */
-const APP_NAME = { gentleman: "Barber App", atelier: "Atelier Salon" }[BRAND];
+const APP_NAME = { gentleman: "Barber App", atelier: "Makeup by Kris" }[BRAND];
 /** App icon per brand. icon-atelier.png is a placeholder ("A" in Fraunces on plum) until the salon's real artwork. */
 const APP_ICON = { gentleman: "./assets/images/adaptive-icon.png", atelier: "./assets/images/icon-atelier.png" }[BRAND];
 const APP_ID = process.env.APP_ID || "fta.barber.app";

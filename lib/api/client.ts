@@ -22,9 +22,17 @@ instance.interceptors.request.use(
     const token = await getStorage();
     const languageValue = await getLanguageValue();
     const timeZoneValue = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const tenantId = process.env.EXPO_PUBLIC_TENANT_ID;
+
+    if (!tenantId) {
+      throw new Error("EXPO_PUBLIC_TENANT_ID is not configured");
+    }
 
     if (token) config.headers.Authorization = `Bearer ${token}`;
     if (timeZoneValue) config.headers["Time-Zone"] = timeZoneValue;
+
+    config.headers["X-Tenant-Id"] = tenantId;
+
     config.headers["Language"] = languageValue || "sr";
     return config;
   },
