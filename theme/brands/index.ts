@@ -7,7 +7,7 @@ import type { Brand, BrandId } from "./types";
 export const brands: Record<BrandId, Brand> = { gentleman, atelier };
 
 /**
- * Active brand, chosen per build: `BRAND=atelier npx expo start` / `eas build` env
+ * Active brand, chosen per build: `EXPO_PUBLIC_BRAND=atelier` (in `.env`, shell or `eas build` env)
  * → app.config.ts `extra.brand`. Unknown or missing → gentleman.
  */
 const requested = Constants.expoConfig?.extra?.brand as string | undefined;

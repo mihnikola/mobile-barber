@@ -28,14 +28,14 @@ const MenuServices = () => {
     };
     const result = await flowReservation(service, serviceData?.category);
 
+    // No result (no extra services / unexpected response) → go straight to choosing a barber.
     if (result) {
       router.push({
-        pathname: result?.pathName,
-        params: { categoryId: result?.categoryId },
+        pathname: result.pathName,
+        params: { categoryId: result.categoryId },
       });
     } else {
       router.push({ pathname: routes.booking.employees });
-
     }
   };
 

@@ -20,15 +20,15 @@ Expo / React Native app for booking barber appointments: locations → services 
 | **Long paths (Windows)** | Native C++ builds embed the project path twice and exceed Windows' path limit (`ninja: error: mkdir(...): No such file or directory`) — even at `C:\dev`. One-time fix, Git Bash **as Administrator**, then restart:<br>`reg add "HKLM\SYSTEM\CurrentControlSet\Control\FileSystem" //v LongPathsEnabled //t REG_DWORD //d 1 //f`<br>and replace `$ANDROID_HOME/cmake/3.22.1/bin/ninja.exe` (1.10.2) with ninja ≥ 1.12.1 from github.com/ninja-build/ninja/releases. Keep the project at a short path too (e.g. `C:\dev`) |
 | iOS | only via EAS cloud build on Windows (local iOS builds need macOS + Xcode) |
 
-## 2. Secret files (not in git — ask the team)
+## 2. Environment & secret files
 
-| File | Used for |
-|---|---|
-| `.env` | `EXPO_PUBLIC_API_URL=<backend url>` |
-| `firebase/google-services.json` | Android build (Firebase console → Android app `fta.barber.app`) |
-| `firebase/GoogleService-Info.plist` | iOS build |
+| File | In git? | Used for |
+|---|---|---|
+| `.env` | **yes** (committed by the team) | `EXPO_PUBLIC_API_URL` backend URL · `EXPO_PUBLIC_BRAND` look of the app (section 4, Brands) · `EXPO_PUBLIC_TENANT_ID` **required** — sent as `X-Tenant-Id` on every API request; without it every request fails with `EXPO_PUBLIC_TENANT_ID is not configured` |
+| `firebase/google-services.json` | no — ask the team | Android build (Firebase console → Android app `fta.barber.app`) |
+| `firebase/GoogleService-Info.plist` | no — ask the team | iOS build |
 
-Without `google-services.json` the Android build fails.
+Without `google-services.json` the Android build fails. After changing `.env`, restart Metro with `npx expo start --clear`.
 
 ## 3. First run / after native changes
 
@@ -62,20 +62,21 @@ npx expo start              # start Metro, open the installed app → JS changes
 
 ### Brands (look of the app)
 
-One codebase, several looks. The brand is chosen **per build** with the `BRAND` env variable (default `gentleman`):
+One codebase, several looks. The brand is chosen **per build** with the `EXPO_PUBLIC_BRAND` env variable (default `gentleman`). Normally it is set in `.env`; a value set in the shell wins over `.env`.
 
-| `BRAND` | Look | App name |
+| `EXPO_PUBLIC_BRAND` | Look | App name |
 |---|---|---|
 | *(not set)* / `gentleman` | barber — black & light, Barlow Condensed + Inter | Barber App |
-| `atelier` | salon — plum & rose, Fraunces + DM Sans, softer corners | Atelier Salon (working name) |
+| `atelier` | salon — plum & rose, Fraunces + DM Sans, softer corners | Makeup by Kris |
 
 ```bash
-BRAND=atelier npx expo start --clear     # Git Bash / macOS; --clear when switching brands
-BRAND=atelier npx expo run:android       # native build (needed for app name + splash background)
+EXPO_PUBLIC_BRAND=atelier npx expo start --clear     # Git Bash / macOS; --clear when switching brands
+EXPO_PUBLIC_BRAND=atelier npx expo run:android       # native build (needed for app name + splash background)
 ```
 
-PowerShell: `$env:BRAND = "atelier"; npx expo start --clear` (then `Remove-Item Env:BRAND` to go back).
-EAS: set `BRAND` in the build profile's `env` in `eas.json`.
+PowerShell: `$env:EXPO_PUBLIC_BRAND = "atelier"; npx expo start --clear` (then `Remove-Item Env:EXPO_PUBLIC_BRAND` to go back).
+EAS: set `EXPO_PUBLIC_BRAND` in the build profile's `env` in `eas.json` (or rely on `.env`).
+(Until 2026-12-03 the variable was called `BRAND`; the comment at the top of `app.config.ts` still says `BRAND`.)
 
 - Everything per brand lives in `theme/brands/` (palettes light/dark, corner radii, shadows, fonts, booking icon, wording). Components use tokens only — add a brand by adding a file there + its id in `theme/brands/types.ts` and `app.config.ts`.
 - Salon wording (`Tim`, `Izaberi stilistkinju`…) is in `helpers/brandWording.ts`.
@@ -104,7 +105,7 @@ npx eas-cli login           # account with access to org "fusion-tech-agency"
 npx eas-cli build -p android --profile development
 ```
 
-- EAS uploads your local working copy (no push needed), but **gitignored files are not uploaded** → `.env` and `firebase/` must exist as EAS environment variables: `EXPO_PUBLIC_API_URL`, `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`.
+- EAS uploads your local working copy (no push needed), but **gitignored files are not uploaded** → `firebase/` must exist as EAS environment variables `GOOGLE_SERVICES_JSON`, `GOOGLE_SERVICE_INFO_PLIST`. `.env` is in git, so it is uploaded (API URL, brand, tenant id).
 - The `development` profile is a normal APK with the JS bundled in (no dev client) — it does not connect to Metro.
 
 ## 7. Making builds faster (Windows)
